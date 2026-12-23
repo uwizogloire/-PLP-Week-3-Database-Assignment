@@ -1,73 +1,38 @@
--- Week 7 Assignment: Database Design and Normalization
--- MySQL syntax
--- Run this script in a test database. It recreates the Week 7 target tables.
+-- Week 8 Assignment: MySQL Database Backup and Restore
+-- NOTE: mysqldump is a terminal utility, not SQL. The commands below
+-- are included as SQL comments because the assignment requires answer.sql.
+-- Run each command in your system terminal, not inside MySQL Workbench's SQL editor.
 
 -- =========================================================
--- Question 1: Achieving First Normal Form (1NF)
--- Each row stores exactly one product for one order.
+-- Question 1: Creating a Complete Database Backup
 -- =========================================================
-
-DROP TABLE IF EXISTS ProductDetail_1NF;
-
-CREATE TABLE ProductDetail_1NF (
-    OrderID INT NOT NULL,
-    CustomerName VARCHAR(100) NOT NULL,
-    Product VARCHAR(100) NOT NULL,
-    PRIMARY KEY (OrderID, Product)
-);
-
-INSERT INTO ProductDetail_1NF (OrderID, CustomerName, Product)
-VALUES
-    (101, 'John Doe', 'Laptop'),
-    (101, 'John Doe', 'Mouse'),
-    (102, 'Jane Smith', 'Tablet'),
-    (102, 'Jane Smith', 'Keyboard'),
-    (102, 'Jane Smith', 'Mouse'),
-    (103, 'Emily Clark', 'Phone');
-
+-- Terminal command:
+-- mysqldump -u root -p sales > sales_backup.sql
+--
+-- Explanation:
+-- -u root selects the MySQL root account.
+-- -p prompts for the password securely.
+-- sales selects the database to export.
+-- > sales_backup.sql writes the dump to this file.
+-- The dump contains the database structure and its data.
+-- Regular backups help recover data after accidental deletion,
+-- corruption, hardware failure, or unsuccessful database changes.
 
 -- =========================================================
--- Question 2: Achieving Second Normal Form (2NF)
--- Partial dependency: OrderID -> CustomerName.
--- CustomerName depends on only part of the original
--- composite key (OrderID, Product), so it belongs in Orders.
--- Product and Quantity belong in OrderItems.
+-- Question 2: Backing Up All Databases
 -- =========================================================
+-- Terminal command:
+-- mysqldump -u root -p --all-databases > all_databases_backup.sql
+--
+-- Explanation:
+-- --all-databases exports every database accessible to the account.
+-- -u root selects the MySQL root account.
+-- -p prompts for the password.
+-- > all_databases_backup.sql saves the complete dump to this file.
+-- Backing up all databases before migration helps preserve all
+-- databases and their contents, reducing the risk of data loss
+-- and supporting restoration on the destination server.
 
-DROP TABLE IF EXISTS OrderItems;
-DROP TABLE IF EXISTS Orders;
-
-CREATE TABLE Orders (
-    OrderID INT NOT NULL,
-    CustomerName VARCHAR(100) NOT NULL,
-    PRIMARY KEY (OrderID)
-);
-
-CREATE TABLE OrderItems (
-    OrderID INT NOT NULL,
-    Product VARCHAR(100) NOT NULL,
-    Quantity INT NOT NULL,
-    PRIMARY KEY (OrderID, Product),
-    CONSTRAINT fk_orderitems_orders
-        FOREIGN KEY (OrderID) REFERENCES Orders (OrderID)
-);
-
-INSERT INTO Orders (OrderID, CustomerName)
-VALUES
-    (101, 'John Doe'),
-    (102, 'Jane Smith'),
-    (103, 'Emily Clark');
-
-INSERT INTO OrderItems (OrderID, Product, Quantity)
-VALUES
-    (101, 'Laptop', 2),
-    (101, 'Mouse', 1),
-    (102, 'Tablet', 3),
-    (102, 'Keyboard', 1),
-    (102, 'Mouse', 2),
-    (103, 'Phone', 1);
-
--- Optional verification
-SELECT * FROM ProductDetail_1NF ORDER BY OrderID, Product;
-SELECT * FROM Orders ORDER BY OrderID;
-SELECT * FROM OrderItems ORDER BY OrderID, Product;
+-- Question 3:
+-- The third question was not included in the assignment text provided.
+-- Add its requirements before submitting the completed Week 8 assignment.
